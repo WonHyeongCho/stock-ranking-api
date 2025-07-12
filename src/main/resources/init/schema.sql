@@ -6,7 +6,7 @@ CREATE TABLE stocks (
 );
 
 -- 종목 거래 이력 테이블
-CREATE TABLE stock_prices (
+CREATE TABLE stock_daily_infos (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     stock_id UUID NOT NULL,
     trade_date DATE NOT NULL,
@@ -15,8 +15,8 @@ CREATE TABLE stock_prices (
 );
 
 -- 종목별 조회수 테이블
-CREATE TABLE stock_views (
-    stock_id UUID PRIMARY KEY,
-    date DATE NOT NULL,
+CREATE TABLE stock_today_views (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    stock_id UUID NOT NULL,
     view_count INT NOT NULL DEFAULT 0
 );
