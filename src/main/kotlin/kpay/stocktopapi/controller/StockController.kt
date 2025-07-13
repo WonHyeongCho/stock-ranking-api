@@ -17,8 +17,5 @@ class StockController(
     @GetMapping("top")
     fun getTopStockByTag(
         @ModelAttribute request: StockTopQueryRequest,
-    ): PageResponse<StockTopQueryResponse> {
-        stockRankingService.getTopStocksByTag(request)
-        TODO()
-    }
+    ): PageResponse<StockTopQueryResponse> = stockRankingService.getTopStocksByTag(request)
 }

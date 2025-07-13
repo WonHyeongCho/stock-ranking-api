@@ -11,7 +11,8 @@ CREATE TABLE stock_daily_infos (
     stock_id UUID NOT NULL,
     trade_date DATE NOT NULL,
     price INT NOT NULL,
-    volume BIGINT NOT NULL
+    volume BIGINT NOT NULL,
+    CONSTRAINT uq_stock_trade_date UNIQUE (stock_id, trade_date)
 );
 
 -- 종목별 조회수 테이블

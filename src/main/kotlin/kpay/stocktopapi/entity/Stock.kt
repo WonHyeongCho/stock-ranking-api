@@ -6,6 +6,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.OneToMany
 import jakarta.persistence.Table
 import kpay.stocktopapi.dto.StockCreateParam
+import kpay.stocktopapi.dto.StockDto
 import java.util.UUID
 
 @Entity
@@ -27,4 +28,12 @@ class Stock(
                 dailyInfos.addAll(param.dailyInfos.map { StockDailyInfo.from(it, this) })
             }
     }
+
+    fun toDto(): StockDto =
+        StockDto(
+            id = id,
+            code = code,
+            name = name,
+            dailyInfos = dailyInfos.map { it.toDto() },
+        )
 }

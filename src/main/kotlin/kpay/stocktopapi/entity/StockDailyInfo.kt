@@ -12,12 +12,12 @@ import java.time.LocalDate
 
 @Entity
 @Table(name = "stock_daily_infos")
-class StockDailyInfo (
+class StockDailyInfo(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long = 0L,
     var price: Double = 0.0,
-    var volume: Double = 0.0,
+    var volume: Int = 0,
     var tradeDate: LocalDate = LocalDate.now(),
 ) {
     @ManyToOne
@@ -25,14 +25,24 @@ class StockDailyInfo (
     lateinit var stock: Stock
 
     companion object {
-        fun from(dto: StockDailyInfoDto, stock: Stock): StockDailyInfo {
-            return StockDailyInfo(
+        fun from(
+            dto: StockDailyInfoDto,
+            stock: Stock,
+        ): StockDailyInfo =
+            StockDailyInfo(
                 price = dto.price,
                 volume = dto.volume,
                 tradeDate = dto.tradeDate,
             ).apply {
                 this.stock = stock
             }
-        }
     }
+
+    fun toDto(): StockDailyInfoDto =
+        StockDailyInfoDto(
+            id = id,
+            price = price,
+            volume = volume,
+            tradeDate = tradeDate,
+        )
 }

@@ -45,13 +45,13 @@ class StockInitializer(
         val todayInfo =
             StockDailyInfoDto(
                 price = columns[3].toDouble(),
-                volume = columns[5].toDouble(),
+                volume = columns[5].toInt(),
                 tradeDate = today,
             )
         val yesterdayInfo =
             StockDailyInfoDto(
                 price = columns[4].toDouble(),
-                volume = 0.0, // 어제 정보는 알 수 없음
+                volume = 0, // 어제 정보는 알 수 없음
                 tradeDate = yesterday,
             )
         return StockCreateParam(
