@@ -8,5 +8,5 @@ data class StockTopQueryRequest(
     val tag: TopTags,
     override val page: Int = 1,
     override val size: Int = 10,
-    override val order: Sort.Direction = Sort.Direction.DESC,
+    override var order: Sort.Direction = Sort.Direction.DESC,
 ) : PageRequest
