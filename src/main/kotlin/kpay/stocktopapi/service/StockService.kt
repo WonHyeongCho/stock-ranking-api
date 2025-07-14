@@ -17,7 +17,7 @@ class StockService(
         repository.saveAll(stocks)
     }
 
-    fun getAllStockIds(): List<UUID> = repository.findAll().map { it.id }
+    fun getAllStockSummaries(): List<StockSummaryDto> = repository.findAllStocks().map { it.toSummaryDto() }
 
     fun getStocksForRanking(ids: List<UUID>): List<StockSummaryDto> =
         repository

@@ -4,6 +4,7 @@ import kpay.stocktopapi.cache.StockChangeRateRankingCache
 import kpay.stocktopapi.cache.StockViewRankingCache
 import kpay.stocktopapi.dto.StockCreateParam
 import kpay.stocktopapi.dto.StockDailyInfoDto
+import kpay.stocktopapi.dto.StockSummaryDto
 import kpay.stocktopapi.service.StockService
 import org.springframework.boot.CommandLineRunner
 import org.springframework.stereotype.Component
@@ -11,7 +12,6 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.security.SecureRandom
 import java.time.LocalDate
-import java.util.UUID
 
 @Component
 class StockInitializer(
@@ -36,8 +36,8 @@ class StockInitializer(
                     .toList()
             createStocks(stockData)
         }
-        val allStockIds = stockService.getAllStockIds()
-        cacheStockTodayViews(allStockIds)
+        val stockSummaries = stockService.getAllStockSummaries()
+        cacheStockSummaries(stockSummaries)
     }
 
     private fun createStocks(stockData: List<StockData>) {
@@ -65,10 +65,19 @@ class StockInitializer(
         )
     }
 
-    private fun cacheStockTodayViews(stockIds: List<UUID>) {
-        stockIds.map {
-            val randomViewCount = random.nextInt(10000)
-            viewRankingCache.update(it, randomViewCount)
+    private fun cacheStockSummaries(stocks: List<StockSummaryDto>) {
+        stocks.forEach {
+            cacheStockChangeRate(it)
+            cacheStockTodayViews(it)
         }
+    }
+
+    private fun cacheStockChangeRate(stock: StockSummaryDto) {
+        changeRateRankingCache.update(stock.id, stock.todayChangeRate)
+    }
+
+    private fun cacheStockTodayViews(stock: StockSummaryDto) {
+        val randomViewCount = random.nextInt(10000)
+        viewRankingCache.update(stock.id, randomViewCount)
     }
 }

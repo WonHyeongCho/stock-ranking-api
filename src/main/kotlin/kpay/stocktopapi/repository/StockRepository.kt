@@ -10,11 +10,19 @@ import java.util.UUID
 interface StockRepository : JpaRepository<Stock, UUID> {
     @Query(
         """
-        select s from Stock s
-        join fetch s.dailyInfos sd
-        where s.id in :ids
-        and sd.tradeDate between :startDate and :endDate
-    """,
+            select s from Stock s
+            join fetch s.dailyInfos sd
+        """,
+    )
+    fun findAllStocks(): List<Stock>
+
+    @Query(
+        """
+            select s from Stock s
+            join fetch s.dailyInfos sd
+            where s.id in :ids
+            and sd.tradeDate between :startDate and :endDate
+        """,
     )
     fun findStocksWithDailyInfoBetween(
         @Param("ids") ids: List<UUID>,

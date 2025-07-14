@@ -15,7 +15,7 @@ data class StockData(
                 columns[2],
                 columns[3].toDouble(),
                 columns[4].toDouble(),
-                columns[2].toInt(),
+                columns[5].toInt(),
             )
         }
     }
