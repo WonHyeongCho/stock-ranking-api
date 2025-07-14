@@ -2,9 +2,10 @@ package kpay.stocktopapi.dto
 
 import java.util.UUID
 
-data class StockDto(
+data class StockSummaryDto(
     val id: UUID,
     val code: String,
     val name: String,
-    val dailyInfos: List<StockDailyInfoDto>,
+    val price: Double,
+    val todayChangeRate: Double,
 )

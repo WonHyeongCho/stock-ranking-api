@@ -7,16 +7,12 @@ data class StockTopQueryResponse(
     val changeRate: String,
 ) {
     companion object {
-        fun from(
-            dto: StockDto,
-            currentPrice: Double,
-            changeRate: Double,
-        ): StockTopQueryResponse =
+        fun from(dto: StockSummaryDto): StockTopQueryResponse =
             StockTopQueryResponse(
                 name = dto.name,
                 code = dto.code,
-                currentPrice = currentPrice,
-                changeRate = String.format("%.2f", changeRate),
+                currentPrice = dto.price,
+                changeRate = String.format("%.2f", dto.todayChangeRate),
             )
     }
 }

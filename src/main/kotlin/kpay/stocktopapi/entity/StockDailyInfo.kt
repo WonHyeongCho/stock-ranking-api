@@ -37,12 +37,4 @@ class StockDailyInfo(
                 this.stock = stock
             }
     }
-
-    fun toDto(): StockDailyInfoDto =
-        StockDailyInfoDto(
-            id = id,
-            price = price,
-            volume = volume,
-            tradeDate = tradeDate,
-        )
 }

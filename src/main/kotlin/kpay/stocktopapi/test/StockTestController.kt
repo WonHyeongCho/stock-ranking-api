@@ -1,6 +1,6 @@
 package kpay.stocktopapi.test
 
-import kpay.stocktopapi.dto.StockDto
+import kpay.stocktopapi.dto.StockSummaryDto
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
@@ -11,5 +11,5 @@ class StockTestController(
     private val service: StockTestService,
 ) {
     @GetMapping
-    fun getAllStocks(): List<StockDto> = service.getAllStocks()
+    fun getAllStocks(): List<StockSummaryDto> = service.getAllStocks()
 }

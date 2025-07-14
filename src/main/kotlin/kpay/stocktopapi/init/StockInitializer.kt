@@ -29,40 +29,43 @@ class StockInitializer(
         val reader = BufferedReader(InputStreamReader(inputStream))
 
         reader.useLines { lines ->
-            val createParams =
+            val stockData =
                 lines
                     .drop(1) // Header 제거
-                    .map { makeStockCreateParam(it) }
+                    .map { StockData.fromCsv(it) }
                     .toList()
-
-            stockService.createStocks(createParams)
+            createStocks(stockData)
         }
         val allStockIds = stockService.getAllStockIds()
-        saveStockTodayViews(allStockIds)
+        cacheStockTodayViews(allStockIds)
     }
 
-    private fun makeStockCreateParam(line: String): StockCreateParam {
-        val columns = line.split(",")
+    private fun createStocks(stockData: List<StockData>) {
+        val createParams = stockData.map { makeStockCreateParam(it) }
+        stockService.createStocks(createParams)
+    }
+
+    private fun makeStockCreateParam(stockData: StockData): StockCreateParam {
         val todayInfo =
             StockDailyInfoDto(
-                price = columns[3].toDouble(),
-                volume = columns[5].toInt(),
+                price = stockData.todayPrice,
+                volume = stockData.volume,
                 tradeDate = today,
             )
         val yesterdayInfo =
             StockDailyInfoDto(
-                price = columns[4].toDouble(),
+                price = stockData.yesterdayPrice,
                 volume = 0, // 어제 정보는 알 수 없음
                 tradeDate = yesterday,
             )
         return StockCreateParam(
-            code = columns[1],
-            name = columns[2],
+            code = stockData.code,
+            name = stockData.name,
             dailyInfos = listOf(todayInfo, yesterdayInfo),
         )
     }
 
-    private fun saveStockTodayViews(stockIds: List<UUID>) {
+    private fun cacheStockTodayViews(stockIds: List<UUID>) {
         stockIds.map {
             val randomViewCount = random.nextInt(10000)
             viewRankingCache.update(it, randomViewCount)
