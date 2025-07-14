@@ -1,19 +1,19 @@
 package kpay.stocktopapi.domain
 
+import kpay.stocktopapi.cache.StockViewRankingCache
 import kpay.stocktopapi.dto.StockDto
 import kpay.stocktopapi.dto.StockTopQueryRequest
 import kpay.stocktopapi.dto.StockTopQueryResponse
 import kpay.stocktopapi.dto.common.PageResponse
 import kpay.stocktopapi.enum.TopTags
 import kpay.stocktopapi.service.StockService
-import kpay.stocktopapi.service.StockTodayViewService
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
 @Service
 class StockRankingService(
     private val stockService: StockService,
-    private val stockTodayViewService: StockTodayViewService,
+    private val stockViewRankingCache: StockViewRankingCache,
 ) {
     fun getTopStocksByTag(request: StockTopQueryRequest): PageResponse<StockTopQueryResponse> =
         when (request.tag) {
@@ -24,15 +24,15 @@ class StockRankingService(
         }
 
     private fun getPopularStocks(request: StockTopQueryRequest): PageResponse<StockTopQueryResponse> {
-        val popularStocks = stockTodayViewService.getTopStockTodayView(request.toStockTodayViewFindParam())
-        val stockIds = popularStocks.map { it.stockId }.toList()
+        val popularStocks = stockViewRankingCache.getPage(request)
+        val stockIds = popularStocks.content.map { it.first }.toList()
         val stocks = stockService.getStocksForRanking(stockIds)
         val stockTopQueryResponses = stocks.map { convertToStockTopQueryResponse(it) }
         // TODO - 확장함수로 빼서 PageResponse 로 변경하도록 수정
         return PageResponse(
-            page = popularStocks.number + 1,
+            page = popularStocks.page,
             size = popularStocks.size,
-            total = popularStocks.totalElements,
+            total = popularStocks.total,
             totalPages = popularStocks.totalPages,
             content = stockTopQueryResponses,
         )

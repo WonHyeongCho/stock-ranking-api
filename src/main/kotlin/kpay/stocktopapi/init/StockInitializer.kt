@@ -1,10 +1,10 @@
 package kpay.stocktopapi.init
 
+import kpay.stocktopapi.cache.StockChangeRateRankingCache
+import kpay.stocktopapi.cache.StockViewRankingCache
 import kpay.stocktopapi.dto.StockCreateParam
 import kpay.stocktopapi.dto.StockDailyInfoDto
-import kpay.stocktopapi.dto.StockTodayViewCreateParam
 import kpay.stocktopapi.service.StockService
-import kpay.stocktopapi.service.StockTodayViewService
 import org.springframework.boot.CommandLineRunner
 import org.springframework.stereotype.Component
 import java.io.BufferedReader
@@ -16,7 +16,8 @@ import java.util.UUID
 @Component
 class StockInitializer(
     private val stockService: StockService,
-    private val stockTodayViewService: StockTodayViewService,
+    private val viewRankingCache: StockViewRankingCache,
+    private val changeRateRankingCache: StockChangeRateRankingCache,
 ) : CommandLineRunner {
     private val today = LocalDate.now()
     private val yesterday = today.minusDays(1)
@@ -62,11 +63,9 @@ class StockInitializer(
     }
 
     private fun saveStockTodayViews(stockIds: List<UUID>) {
-        val params =
-            stockIds.map {
-                val randomViewCount = random.nextInt(10000)
-                StockTodayViewCreateParam(it, randomViewCount)
-            }
-        stockTodayViewService.createStockTodayViews(params)
+        stockIds.map {
+            val randomViewCount = random.nextInt(10000)
+            viewRankingCache.update(it, randomViewCount)
+        }
     }
 }
