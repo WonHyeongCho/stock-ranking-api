@@ -21,7 +21,7 @@ class StockRankingService(
         when (request.tag) {
             TopTags.POPULAR -> getPopularStocks(request)
             TopTags.RISING, TopTags.FALLING -> getTopStocksByChangeRate(request)
-            TopTags.VOLUME -> TODO()
+            TopTags.VOLUME -> getTopVolumeStocks(request)
         }
 
     private fun getPopularStocks(request: StockTopQueryRequest): PageResponse<StockTopQueryResponse> {
@@ -40,6 +40,12 @@ class StockRankingService(
         val changeRatePage = changeRateRankingCache.getPage(request)
         val stockCodes = changeRatePage.content.map { it.first }
         return convertToStockTopPage(changeRatePage, stockCodes, stockService::getStocksForRanking)
+    }
+
+    private fun getTopVolumeStocks(request: StockTopQueryRequest): PageResponse<StockTopQueryResponse> {
+        val volumePage = stockViewRankingCache.getPage(request)
+        val stockCodes = volumePage.content.map { it.first }
+        return convertToStockTopPage(volumePage, stockCodes, stockService::getStocksForRanking)
     }
 
     // TODO - 해당 기능을 좀더 리팩토링 해야함 정렬 기능을 추가
