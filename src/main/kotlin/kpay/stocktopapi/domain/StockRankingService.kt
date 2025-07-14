@@ -10,7 +10,6 @@ import kpay.stocktopapi.enum.TopTags
 import kpay.stocktopapi.service.StockService
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
-import java.util.UUID
 
 @Service
 class StockRankingService(
@@ -27,8 +26,8 @@ class StockRankingService(
 
     private fun getPopularStocks(request: StockTopQueryRequest): PageResponse<StockTopQueryResponse> {
         val popularPage = stockViewRankingCache.getPage(request)
-        val stockIds = popularPage.content.map { it.first }
-        return convertToStockTopPage(popularPage, stockIds, stockService::getStocksForRanking)
+        val stockCodes = popularPage.content.map { it.first }
+        return convertToStockTopPage(popularPage, stockCodes, stockService::getStocksForRanking)
     }
 
     private fun getTopStocksByChangeRate(request: StockTopQueryRequest): PageResponse<StockTopQueryResponse> {
@@ -39,25 +38,30 @@ class StockRankingService(
         request.order = if (request.tag == TopTags.RISING) Sort.Direction.DESC else Sort.Direction.ASC
 
         val changeRatePage = changeRateRankingCache.getPage(request)
-        val stockIds = changeRatePage.content.map { it.first }
-        return convertToStockTopPage(changeRatePage, stockIds, stockService::getStocksForRanking)
+        val stockCodes = changeRatePage.content.map { it.first }
+        return convertToStockTopPage(changeRatePage, stockCodes, stockService::getStocksForRanking)
     }
 
-    // TODO - 해당 기능을 좀더 리팩토링 해야함
+    // TODO - 해당 기능을 좀더 리팩토링 해야함 정렬 기능을 추가
     private fun convertToStockTopPage(
         pageResponse: PageResponse<*>,
-        stockIds: List<UUID>,
-        stockFetcher: (List<UUID>) -> List<StockSummaryDto>,
+        stockCodes: List<String>,
+        stockFetcher: (List<String>) -> List<StockSummaryDto>,
     ): PageResponse<StockTopQueryResponse> {
-        val stocks = stockFetcher(stockIds)
-        val content = stocks.map { StockTopQueryResponse.from(it) }
+        val stocks = stockFetcher(stockCodes)
+        val stockMap = stocks.associateBy { it.code }
+        // DB에서 조회된 데이터를 정렬함
+        val sortedContent =
+            stockCodes.mapNotNull { code ->
+                stockMap[code]?.let { StockTopQueryResponse.from(it) }
+            }
 
         return PageResponse(
             page = pageResponse.page,
             size = pageResponse.size,
             total = pageResponse.total,
             totalPages = pageResponse.totalPages,
-            content = content,
+            content = sortedContent,
         )
     }
 }

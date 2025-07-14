@@ -12,20 +12,12 @@ interface StockRepository : JpaRepository<Stock, UUID> {
         """
             select s from Stock s
             join fetch s.dailyInfos sd
-        """,
-    )
-    fun findAllStocks(): List<Stock>
-
-    @Query(
-        """
-            select s from Stock s
-            join fetch s.dailyInfos sd
-            where s.id in :ids
+            where s.code in :codes
             and sd.tradeDate between :startDate and :endDate
         """,
     )
     fun findStocksWithDailyInfoBetween(
-        @Param("ids") ids: List<UUID>,
+        @Param("codes") codes: List<String>,
         @Param("startDate") startDate: LocalDate,
         @Param("endDate") endDate: LocalDate,
     ): List<Stock>

@@ -4,7 +4,6 @@ import kpay.stocktopapi.cache.StockChangeRateRankingCache
 import kpay.stocktopapi.cache.StockViewRankingCache
 import kpay.stocktopapi.dto.StockCreateParam
 import kpay.stocktopapi.dto.StockDailyInfoDto
-import kpay.stocktopapi.dto.StockSummaryDto
 import kpay.stocktopapi.service.StockService
 import org.springframework.boot.CommandLineRunner
 import org.springframework.stereotype.Component
@@ -35,9 +34,8 @@ class StockInitializer(
                     .map { StockData.fromCsv(it) }
                     .toList()
             createStocks(stockData)
+            cacheStockSummaries(stockData)
         }
-        val stockSummaries = stockService.getAllStockSummaries()
-        cacheStockSummaries(stockSummaries)
     }
 
     private fun createStocks(stockData: List<StockData>) {
@@ -65,19 +63,20 @@ class StockInitializer(
         )
     }
 
-    private fun cacheStockSummaries(stocks: List<StockSummaryDto>) {
+    private fun cacheStockSummaries(stocks: List<StockData>) {
         stocks.forEach {
             cacheStockChangeRate(it)
             cacheStockTodayViews(it)
         }
     }
 
-    private fun cacheStockChangeRate(stock: StockSummaryDto) {
-        changeRateRankingCache.update(stock.id, stock.todayChangeRate)
+    private fun cacheStockChangeRate(stock: StockData) {
+        val changeRate = (stock.todayPrice - stock.yesterdayPrice) / stock.yesterdayPrice * 100
+        changeRateRankingCache.update(stock.code, changeRate)
     }
 
-    private fun cacheStockTodayViews(stock: StockSummaryDto) {
+    private fun cacheStockTodayViews(stock: StockData) {
         val randomViewCount = random.nextInt(10000)
-        viewRankingCache.update(stock.id, randomViewCount)
+        viewRankingCache.update(stock.code, randomViewCount)
     }
 }
