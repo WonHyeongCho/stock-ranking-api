@@ -1,18 +1,13 @@
 package kpay.stocktopapi.dto
 
+import java.util.UUID
+
 data class StockTopQueryResponse(
+    val id: UUID,
     val name: String,
     val code: String,
     val currentPrice: Double,
     val changeRate: String,
-) {
-    companion object {
-        fun from(dto: StockSummaryDto): StockTopQueryResponse =
-            StockTopQueryResponse(
-                name = dto.name,
-                code = dto.code,
-                currentPrice = dto.price,
-                changeRate = String.format("%.2f", dto.todayChangeRate),
-            )
-    }
-}
+    val volume: Int,
+    val viewCount: Int,
+)

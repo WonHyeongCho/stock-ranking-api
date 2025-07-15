@@ -6,5 +6,5 @@ class StockTopApiException(
     val errorCode: ErrorCodes,
     val errorMessageForClient: String? = null,
     errorMessage: String,
-    cause: Throwable,
+    cause: Throwable? = null,
 ) : RuntimeException(errorMessage, cause)

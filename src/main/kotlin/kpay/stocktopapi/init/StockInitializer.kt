@@ -3,6 +3,9 @@ package kpay.stocktopapi.init
 import kpay.stocktopapi.cache.StockChangeRateRankingCache
 import kpay.stocktopapi.cache.StockViewRankingCache
 import kpay.stocktopapi.cache.StockVolumeRankingCache
+import kpay.stocktopapi.cache.data.StockChangeRate
+import kpay.stocktopapi.cache.data.StockView
+import kpay.stocktopapi.cache.data.StockVolume
 import kpay.stocktopapi.dto.StockCreateParam
 import kpay.stocktopapi.dto.StockDailyInfoDto
 import kpay.stocktopapi.service.StockService
@@ -74,16 +77,21 @@ class StockInitializer(
     }
 
     private fun cacheStockChangeRate(stock: StockData) {
-        val changeRate = (stock.todayPrice - stock.yesterdayPrice) / stock.yesterdayPrice * 100
-        changeRateRankingCache.update(stock.code, changeRate)
+        changeRateRankingCache.update(
+            stock.code,
+            StockChangeRate(
+                currentPrice = stock.todayPrice,
+                yesterdayPrice = stock.yesterdayPrice,
+            ),
+        )
     }
 
     private fun cacheStockTodayViews(stock: StockData) {
         val randomViewCount = random.nextInt(10000)
-        viewRankingCache.update(stock.code, randomViewCount)
+        viewRankingCache.update(stock.code, StockView(randomViewCount))
     }
 
     private fun cacheStockVolume(stock: StockData) {
-        stockVolumeRankingCache.update(stock.code, stock.volume)
+        stockVolumeRankingCache.update(stock.code, StockVolume(stock.volume))
     }
 }

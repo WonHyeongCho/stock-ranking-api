@@ -60,12 +60,8 @@ abstract class PageableRankingCache<K, R : Comparable<R>, V : RankingValue<R>>(
 
     /**
      * 특정 key에 대한 값을 가져옴
-     * - 불변 객체를 저장하고 있으므로 복사 없이 그대로 반환해도 무방
      */
-    fun getValue(key: K): V? =
-        lock.read {
-            valueMap[key]
-        }
+    fun getValue(key: K): V? = valueMap[key]
 
     /**
      * 요청된 페이지에 해당하는 정렬된 결과를 반환

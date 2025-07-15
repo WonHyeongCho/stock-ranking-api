@@ -1,11 +1,10 @@
 package kpay.stocktopapi.service
 
+import kpay.stocktopapi.dto.StockBasicInfoDto
 import kpay.stocktopapi.dto.StockCreateParam
-import kpay.stocktopapi.dto.StockSummaryDto
 import kpay.stocktopapi.entity.Stock
 import kpay.stocktopapi.repository.StockRepository
 import org.springframework.stereotype.Service
-import java.time.LocalDate
 
 @Service
 class StockService(
@@ -16,11 +15,6 @@ class StockService(
         repository.saveAll(stocks)
     }
 
-    fun getStocksForRanking(codes: List<String>): List<StockSummaryDto> =
-        repository
-            .findStocksWithDailyInfoBetween(
-                codes = codes,
-                startDate = LocalDate.now().minusDays(1),
-                endDate = LocalDate.now(),
-            ).map { it.toSummaryDto() }
+    fun getStockBasicInfoMapByCodes(codes: List<String>): Map<String, StockBasicInfoDto> =
+        repository.findAllByCodeIn(codes).map { it.toBasicInfoDto() }.associateBy { it.code }
 }
