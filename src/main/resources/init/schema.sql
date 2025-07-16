@@ -14,10 +14,3 @@ CREATE TABLE stock_daily_infos (
     volume BIGINT NOT NULL,
     CONSTRAINT uq_stock_trade_date UNIQUE (stock_id, trade_date)
 );
-
--- 종목별 조회수 테이블
-CREATE TABLE stock_today_views (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    stock_id UUID NOT NULL,
-    view_count INT NOT NULL DEFAULT 0
-);
