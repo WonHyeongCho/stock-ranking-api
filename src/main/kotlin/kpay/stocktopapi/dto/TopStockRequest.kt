@@ -4,7 +4,7 @@ import kpay.stocktopapi.dto.common.PageRequest
 import kpay.stocktopapi.enum.TopTags
 import org.springframework.data.domain.Sort
 
-data class StockTopQueryRequest(
+data class TopStockRequest(
     val tag: TopTags,
     override val page: Int = 1,
     override val size: Int = 10,

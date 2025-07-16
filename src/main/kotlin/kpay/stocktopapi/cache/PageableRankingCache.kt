@@ -44,18 +44,35 @@ abstract class PageableRankingCache<K, R : Comparable<R>, V : RankingValue<R>>(
         value: V,
     ) {
         lock.write {
-            val oldValue = valueMap[key]?.getSortValue()
-            if (oldValue != null) {
-                rankingMap[oldValue]?.remove(key)
-                if (rankingMap[oldValue]?.isEmpty() == true) {
-                    rankingMap.remove(oldValue)
-                }
-            }
-
-            val sortValue = value.getSortValue()
-            valueMap[key] = value
-            rankingMap.computeIfAbsent(sortValue) { mutableSetOf() }.add(key)
+            removeOldRankingEntry(key)
+            addNewRankingEntry(key, value)
         }
+    }
+
+    /**
+     * 기존 랭킹 항목을 제거한다.
+     */
+    private fun removeOldRankingEntry(key: K) {
+        val oldValue = valueMap[key]?.getSortValue() ?: return
+
+        val keysAtRank = rankingMap[oldValue] ?: return
+        keysAtRank.remove(key)
+
+        if (keysAtRank.isEmpty()) {
+            rankingMap.remove(oldValue)
+        }
+    }
+
+    /**
+     * 새로운 랭킹 항목을 추가한다.
+     */
+    private fun addNewRankingEntry(
+        key: K,
+        value: V,
+    ) {
+        val sortValue = value.getSortValue()
+        valueMap[key] = value
+        rankingMap.computeIfAbsent(sortValue) { mutableSetOf() }.add(key)
     }
 
     /**
@@ -70,46 +87,90 @@ abstract class PageableRankingCache<K, R : Comparable<R>, V : RankingValue<R>>(
      * @return 페이징 응답 결과: Pair(key, value) 리스트
      */
     fun getPage(request: PageRequest): PageResponse<Pair<K, V>> {
-        val offset = (request.page - 1) * request.size
-        val total = valueMap.size
-        val totalPages = if (total == 0) 1 else (total + request.size - 1) / request.size
-        val result = mutableListOf<Pair<K, V>>()
-
-        lock.read {
-            val entrySequence =
-                if (request.order == defaultOrder) {
-                    rankingMap.entries
-                } else {
-                    rankingMap.entries.reversed()
-                }
-
-            var index = 0
-            for ((_, keys) in entrySequence) {
-                for (key in keys.sortedBy { it.toString() }) {
-                    if (index++ < offset) continue
-                    valueMap[key]?.let { result.add(key to it) }
-                    if (result.size == request.size) break
-                }
-                if (result.size == request.size) break
-            }
-        }
+        val paginationInfo = calculatePaginationInfo(request)
+        val content = extractPageContent(request, paginationInfo.offset)
 
         return PageResponse(
             page = request.page,
             size = request.size,
-            total = total.toLong(),
-            totalPages = totalPages,
-            content = result,
+            total = paginationInfo.total,
+            totalPages = paginationInfo.totalPages,
+            content = content,
         )
     }
 
     /**
-     * 캐시를 초기화하고 모든 데이터를 제거
+     * 페이지네이션 정보를 계산한다.
      */
-    fun reset() {
-        lock.write {
-            valueMap.clear()
-            rankingMap.clear()
+    private fun calculatePaginationInfo(request: PageRequest): PaginationInfo {
+        val total = valueMap.size
+        val offset = (request.page - 1) * request.size
+        val totalPages = if (total == 0) 1 else (total + request.size - 1) / request.size
+
+        return PaginationInfo(
+            total = total.toLong(),
+            offset = offset,
+            totalPages = totalPages,
+        )
+    }
+
+    /**
+     * 요청된 페이지의 컨텐츠를 추출한다.
+     */
+    private fun extractPageContent(
+        request: PageRequest,
+        offset: Int,
+    ): List<Pair<K, V>> {
+        val result = mutableListOf<Pair<K, V>>()
+
+        lock.read {
+            val sortedEntries = getSortedEntries(request.order)
+            collectPageItems(sortedEntries, offset, request.size, result)
+        }
+
+        return result
+    }
+
+    /**
+     * 정렬 순서에 따라 적절한 엔트리 시퀀스를 반환한다.
+     */
+    private fun getSortedEntries(order: Sort.Direction): Sequence<Map.Entry<R, MutableSet<K>>> =
+        if (order == defaultOrder) {
+            rankingMap.entries.asSequence()
+        } else {
+            rankingMap.entries.reversed().asSequence()
+        }
+
+    /**
+     * 페이지 아이템들을 수집한다.
+     */
+    private fun collectPageItems(
+        sortedEntries: Sequence<Map.Entry<R, MutableSet<K>>>,
+        offset: Int,
+        pageSize: Int,
+        result: MutableList<Pair<K, V>>,
+    ) {
+        var currentIndex = 0
+
+        for ((_, keys) in sortedEntries) {
+            for (key in keys.sortedBy { it.toString() }) {
+                if (currentIndex >= offset) {
+                    valueMap[key]?.let { value ->
+                        result.add(key to value)
+                        if (result.size >= pageSize) return
+                    }
+                }
+                currentIndex++
+            }
         }
     }
+
+    /**
+     * 페이지네이션 계산 결과를 담는 데이터 클래스
+     */
+    private data class PaginationInfo(
+        val total: Long,
+        val offset: Int,
+        val totalPages: Int,
+    )
 }

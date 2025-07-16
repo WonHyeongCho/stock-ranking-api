@@ -2,7 +2,7 @@ package kpay.stocktopapi.dto
 
 import java.util.UUID
 
-data class StockTopQueryResponse(
+data class TopStockResponse(
     val id: UUID,
     val name: String,
     val code: String,

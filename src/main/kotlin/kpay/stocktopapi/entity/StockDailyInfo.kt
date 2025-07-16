@@ -16,9 +16,9 @@ class StockDailyInfo(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long = 0L,
-    var price: Double = 0.0,
-    var volume: Int = 0,
-    var tradeDate: LocalDate = LocalDate.now(),
+    var price: Double,
+    var volume: Int,
+    var tradeDate: LocalDate,
 ) {
     @ManyToOne
     @JoinColumn(name = "stock_id")

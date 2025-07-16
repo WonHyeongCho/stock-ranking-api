@@ -14,8 +14,8 @@ import java.util.UUID
 class Stock(
     @Id
     var id: UUID = UUID.randomUUID(),
-    var code: String = "",
-    var name: String = "",
+    var code: String,
+    var name: String,
     @OneToMany(mappedBy = "stock", cascade = [CascadeType.ALL], orphanRemoval = true)
     var dailyInfos: MutableList<StockDailyInfo> = mutableListOf(),
 ) {
