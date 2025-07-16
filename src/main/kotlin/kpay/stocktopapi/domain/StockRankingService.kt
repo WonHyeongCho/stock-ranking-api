@@ -5,8 +5,8 @@ import kpay.stocktopapi.cache.StockViewRankingCache
 import kpay.stocktopapi.cache.StockVolumeRankingCache
 import kpay.stocktopapi.cache.data.StockChangeRate
 import kpay.stocktopapi.dto.StockBasicInfoDto
-import kpay.stocktopapi.dto.TopStockRequest
-import kpay.stocktopapi.dto.TopStockResponse
+import kpay.stocktopapi.dto.StockTopRequest
+import kpay.stocktopapi.dto.StockTopResponse
 import kpay.stocktopapi.dto.common.PageResponse
 import kpay.stocktopapi.enum.ErrorCodes
 import kpay.stocktopapi.enum.TopTags
@@ -26,7 +26,7 @@ class StockRankingService(
     /**
      * 주어진 태그에 따라 상위 주식 목록을 조회한다.
      */
-    fun getTopStocksByTag(request: TopStockRequest): PageResponse<TopStockResponse> =
+    fun getTopStocksByTag(request: StockTopRequest): PageResponse<StockTopResponse> =
         when (request.tag) {
             TopTags.POPULAR -> getPopularStocks(request)
             TopTags.RISING -> getChangeRateTopStocks(request, Sort.Direction.DESC)
@@ -34,20 +34,20 @@ class StockRankingService(
             TopTags.VOLUME -> getVolumeTopStocks(request)
         }
 
-    fun getPopularStocks(request: TopStockRequest): PageResponse<TopStockResponse> {
+    fun getPopularStocks(request: StockTopRequest): PageResponse<StockTopResponse> {
         val page = viewRankingCache.getPage(request)
         return buildTopStockPage(page)
     }
 
-    private fun getVolumeTopStocks(request: TopStockRequest): PageResponse<TopStockResponse> {
+    private fun getVolumeTopStocks(request: StockTopRequest): PageResponse<StockTopResponse> {
         val page = volumeRankingCache.getPage(request)
         return buildTopStockPage(page)
     }
 
     private fun getChangeRateTopStocks(
-        request: TopStockRequest,
+        request: StockTopRequest,
         direction: Sort.Direction,
-    ): PageResponse<TopStockResponse> {
+    ): PageResponse<StockTopResponse> {
         val page = changeRateRankingCache.getPage(request.copy(order = direction))
         return buildTopStockPage(page)
     }
@@ -55,7 +55,7 @@ class StockRankingService(
     /**
      * 주어진 PageResponse를 기반으로 StockTopQueryResponse 리스트를 생성한다.
      */
-    private fun <T> buildTopStockPage(page: PageResponse<Pair<String, T>>): PageResponse<TopStockResponse> {
+    private fun <T> buildTopStockPage(page: PageResponse<Pair<String, T>>): PageResponse<StockTopResponse> {
         val stockCodes = page.content.map { it.first }
         val stockBasicInfoMap = stockService.getStockBasicInfoMapByCodes(stockCodes)
         val responses = buildStockTopResponses(stockCodes, stockBasicInfoMap)
@@ -69,7 +69,7 @@ class StockRankingService(
     private fun buildStockTopResponses(
         stockCodes: List<String>,
         stockBasicInfoMap: Map<String, StockBasicInfoDto>,
-    ): List<TopStockResponse> =
+    ): List<StockTopResponse> =
         stockCodes.map { code ->
             val stockInfo = getStockInfoOrThrow(code, stockBasicInfoMap)
             val rankingData = collectRankingData(code)
@@ -111,8 +111,8 @@ class StockRankingService(
     private fun createStockTopResponse(
         stockInfo: StockBasicInfoDto,
         rankingData: StockRankingData,
-    ): TopStockResponse =
-        TopStockResponse(
+    ): StockTopResponse =
+        StockTopResponse(
             id = stockInfo.id,
             code = stockInfo.code,
             name = stockInfo.name,
@@ -127,8 +127,8 @@ class StockRankingService(
      */
     private fun <T> createPageResponse(
         originalPage: PageResponse<Pair<String, T>>,
-        responses: List<TopStockResponse>,
-    ): PageResponse<TopStockResponse> =
+        responses: List<StockTopResponse>,
+    ): PageResponse<StockTopResponse> =
         PageResponse(
             page = originalPage.page,
             size = originalPage.size,

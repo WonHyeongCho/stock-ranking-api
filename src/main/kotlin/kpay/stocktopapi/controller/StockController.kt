@@ -1,8 +1,8 @@
 package kpay.stocktopapi.controller
 
 import kpay.stocktopapi.domain.StockRankingService
-import kpay.stocktopapi.dto.TopStockRequest
-import kpay.stocktopapi.dto.TopStockResponse
+import kpay.stocktopapi.dto.StockTopRequest
+import kpay.stocktopapi.dto.StockTopResponse
 import kpay.stocktopapi.dto.common.PageResponse
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.ModelAttribute
@@ -16,6 +16,6 @@ class StockController(
 ) {
     @GetMapping("top")
     fun getTopStockByTag(
-        @ModelAttribute request: TopStockRequest,
-    ): PageResponse<TopStockResponse> = stockRankingService.getTopStocksByTag(request)
+        @ModelAttribute request: StockTopRequest,
+    ): PageResponse<StockTopResponse> = stockRankingService.getTopStocksByTag(request)
 }
