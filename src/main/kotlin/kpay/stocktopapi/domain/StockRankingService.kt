@@ -11,6 +11,7 @@ import kpay.stocktopapi.enum.TopTags
 import kpay.stocktopapi.exception.StockTopApiException
 import kpay.stocktopapi.service.StockService
 import kpay.stocktopapi.util.toTwoDecimalString
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 
 @Service
@@ -23,66 +24,46 @@ class StockRankingService(
     fun getTopStocksByTag(request: StockTopQueryRequest): PageResponse<StockTopQueryResponse> =
         when (request.tag) {
             TopTags.POPULAR -> getPopularStocks(request)
-            TopTags.RISING, TopTags.FALLING -> TODO()
+            TopTags.RISING -> getChangeRateTopStocks(request, Sort.Direction.DESC)
+            TopTags.FALLING -> getChangeRateTopStocks(request, Sort.Direction.ASC)
             TopTags.VOLUME -> getVolumeTopStocks(request)
         }
 
-    private fun getPopularStocks(request: StockTopQueryRequest): PageResponse<StockTopQueryResponse> {
-        val popularPage = viewRankingCache.getPage(request)
-        val stockCodes = popularPage.content.map { it.first }
-        val stockBasicInfoMap = stockService.getStockBasicInfoMapByCodes(stockCodes)
-        val responses = mutableListOf<StockTopQueryResponse>()
-        stockCodes.forEach {
-            val stockInfo =
-                stockBasicInfoMap[it]
-                    ?: throw StockTopApiException(
-                        errorCode = ErrorCodes.STOCK_NOT_FOUND,
-                        errorMessage = "주식 정보를 찾을 수 없습니다. 코드: $it",
-                    )
-            val viewCount = viewRankingCache.getValue(it)?.getSortValue() ?: 0
-            val volume = volumeRankingCache.getValue(it)?.getSortValue() ?: 0
-            val changeRate = changeRateRankingCache.getValue(it)
-
-            responses.add(
-                StockTopQueryResponse(
-                    id = stockInfo.id,
-                    code = stockInfo.code,
-                    name = stockInfo.name,
-                    currentPrice = changeRate?.currentPrice ?: 0.0,
-                    viewCount = viewCount,
-                    volume = volume,
-                    changeRate = changeRate?.getSortValue()?.toTwoDecimalString() ?: "0.00",
-                ),
-            )
-        }
-
-        return PageResponse(
-            page = popularPage.page,
-            size = popularPage.size,
-            total = popularPage.total,
-            totalPages = popularPage.totalPages,
-            content = responses,
-        )
+    fun getPopularStocks(request: StockTopQueryRequest): PageResponse<StockTopQueryResponse> {
+        val page = viewRankingCache.getPage(request)
+        return buildTopStockPage(page)
     }
 
     private fun getVolumeTopStocks(request: StockTopQueryRequest): PageResponse<StockTopQueryResponse> {
-        val volumePage = volumeRankingCache.getPage(request)
-        val stockCodes = volumePage.content.map { it.first }
+        val page = volumeRankingCache.getPage(request)
+        return buildTopStockPage(page)
+    }
+
+    private fun getChangeRateTopStocks(
+        request: StockTopQueryRequest,
+        direction: Sort.Direction,
+    ): PageResponse<StockTopQueryResponse> {
+        val page = changeRateRankingCache.getPage(request.copy(order = direction))
+        return buildTopStockPage(page)
+    }
+
+    private fun <T> buildTopStockPage(page: PageResponse<Pair<String, T>>): PageResponse<StockTopQueryResponse> {
+        val stockCodes = page.content.map { it.first }
         val stockBasicInfoMap = stockService.getStockBasicInfoMapByCodes(stockCodes)
-        val responses = mutableListOf<StockTopQueryResponse>()
 
-        stockCodes.forEach {
-            val stockInfo =
-                stockBasicInfoMap[it]
-                    ?: throw StockTopApiException(
-                        errorCode = ErrorCodes.STOCK_NOT_FOUND,
-                        errorMessage = "주식 정보를 찾을 수 없습니다. 코드: $it",
-                    )
-            val viewCount = viewRankingCache.getValue(it)?.getSortValue() ?: 0
-            val volume = volumeRankingCache.getValue(it)?.getSortValue() ?: 0
-            val changeRate = changeRateRankingCache.getValue(it)
+        val responses =
+            stockCodes.map { code ->
+                val stockInfo =
+                    stockBasicInfoMap[code]
+                        ?: throw StockTopApiException(
+                            errorCode = ErrorCodes.STOCK_NOT_FOUND,
+                            errorMessage = "주식 정보를 찾을 수 없습니다. 코드: $code",
+                        )
 
-            responses.add(
+                val viewCount = viewRankingCache.getValue(code)?.getSortValue() ?: 0
+                val volume = volumeRankingCache.getValue(code)?.getSortValue() ?: 0
+                val changeRate = changeRateRankingCache.getValue(code)
+
                 StockTopQueryResponse(
                     id = stockInfo.id,
                     code = stockInfo.code,
@@ -91,15 +72,14 @@ class StockRankingService(
                     viewCount = viewCount,
                     volume = volume,
                     changeRate = changeRate?.getSortValue()?.toTwoDecimalString() ?: "0.00",
-                ),
-            )
-        }
+                )
+            }
 
         return PageResponse(
-            page = volumePage.page,
-            size = volumePage.size,
-            total = volumePage.total,
-            totalPages = volumePage.totalPages,
+            page = page.page,
+            size = page.size,
+            total = page.total,
+            totalPages = page.totalPages,
             content = responses,
         )
     }
