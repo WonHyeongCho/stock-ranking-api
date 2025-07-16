@@ -39,6 +39,27 @@ cd stock-top-api
 
 ---
 
+## 프로젝트 구조
+```
+StockTopApi
+├── cache/                    # 캐시 계층
+│   └── data/                 # 캐시 데이터 모델
+├── controller/               # 프레젠테이션 계층
+├── domain/                   # 도메인 계층 (비즈니스 로직)
+├── dto/                      # 데이터 전송 객체
+│   └── common/               # 공통 DTO
+├── entity/                   # 영속성 계층 (JPA 엔티티)
+├── enum/                     # 열거형 클래스
+├── exception/                # 예외 처리
+├── init/                     # 초기화 관련
+├── repository/               # 데이터 접근 계층
+├── service/                  # 인프라 계층 (DB 접근)
+├── test/                     # 테스트 관련
+└── util/                     # 유틸리티
+```
+
+--- 
+
 ## 데이터 초기화
 
 - `resources/init/stocks.csv` 파일에 주식 기본 정보가 존재합니다.
