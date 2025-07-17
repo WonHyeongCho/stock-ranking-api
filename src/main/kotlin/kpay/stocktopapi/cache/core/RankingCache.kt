@@ -1,6 +1,5 @@
-package kpay.stocktopapi.cache
+package kpay.stocktopapi.cache.core
 
-import kpay.stocktopapi.cache.data.RankingValue
 import kpay.stocktopapi.dto.common.PageRequest
 import kpay.stocktopapi.dto.common.PageResponse
 
@@ -20,7 +19,7 @@ interface RankingCache<K, R : Comparable<R>, V : RankingValue<R>> {
      */
     fun update(
         key: K,
-        newValue: R,
+        newValue: V,
     )
 
     /**

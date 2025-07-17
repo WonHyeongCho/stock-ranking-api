@@ -1,4 +1,4 @@
-package kpay.stocktopapi.cache.data
+package kpay.stocktopapi.cache.core
 
 /**
  * 랭킹 시스템에서 정렬 가능한 값을 나타내는 인터페이스.
@@ -7,9 +7,9 @@ package kpay.stocktopapi.cache.data
  * 각 구현체는 자신만의 정렬 기준 값을 제공한다.
  *
  * 이 인터페이스를 구현하는 클래스들은 다음과 같다:
- * - [StockView]: 주식 조회수 기반 랭킹
- * - [StockVolume]: 주식 거래량 기반 랭킹
- * - [StockChangeRate]: 주식 등락률 기반 랭킹
+ * - [kpay.stocktopapi.cache.data.StockView]: 주식 조회수 기반 랭킹
+ * - [kpay.stocktopapi.cache.data.StockVolume]: 주식 거래량 기반 랭킹
+ * - [kpay.stocktopapi.cache.data.StockChangeRate]: 주식 등락률 기반 랭킹
  *
  * @param T 정렬 기준이 되는 값의 타입 (반드시 Comparable을 구현해야 함)
  */

@@ -1,6 +1,6 @@
 package kpay.stocktopapi.cache
 
-import kpay.stocktopapi.cache.data.RankingValue
+import kpay.stocktopapi.cache.core.RankingValue
 
 data class TestRankingValue(
     private val value: Double,

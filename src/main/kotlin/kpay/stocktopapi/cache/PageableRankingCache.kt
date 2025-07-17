@@ -1,6 +1,7 @@
 package kpay.stocktopapi.cache
 
-import kpay.stocktopapi.cache.data.RankingValue
+import kpay.stocktopapi.cache.core.RankingCache
+import kpay.stocktopapi.cache.core.RankingValue
 import kpay.stocktopapi.dto.common.PageRequest
 import kpay.stocktopapi.dto.common.PageResponse
 import org.springframework.data.domain.Sort
@@ -24,7 +25,7 @@ import kotlin.concurrent.write
  */
 abstract class PageableRankingCache<K, R : Comparable<R>, V : RankingValue<R>>(
     private val defaultOrder: Sort.Direction = Sort.Direction.DESC,
-) {
+) : RankingCache<K, R, V> {
     private val lock = ReentrantReadWriteLock()
     private val valueMap = ConcurrentHashMap<K, V>()
     private val rankingMap =
@@ -39,13 +40,13 @@ abstract class PageableRankingCache<K, R : Comparable<R>, V : RankingValue<R>>(
      * - 기존 값이 있으면 rankingMap에서 제거 후 새로운 값으로 갱신
      * - valueMap과 rankingMap 모두 동기화해서 관리
      */
-    fun update(
+    override fun update(
         key: K,
-        value: V,
+        newValue: V,
     ) {
         lock.write {
             removeOldRankingEntry(key)
-            addNewRankingEntry(key, value)
+            addNewRankingEntry(key, newValue)
         }
     }
 
@@ -78,7 +79,7 @@ abstract class PageableRankingCache<K, R : Comparable<R>, V : RankingValue<R>>(
     /**
      * 특정 key에 대한 값을 가져옴
      */
-    fun getValue(key: K): V? = valueMap[key]
+    override fun getValue(key: K): V? = valueMap[key]
 
     /**
      * 요청된 페이지에 해당하는 정렬된 결과를 반환
@@ -86,7 +87,7 @@ abstract class PageableRankingCache<K, R : Comparable<R>, V : RankingValue<R>>(
      * @param request 페이지 요청 정보 (page, size, sort order 등)
      * @return 페이징 응답 결과: Pair(key, value) 리스트
      */
-    fun getPage(request: PageRequest): PageResponse<Pair<K, V>> {
+    override fun getPage(request: PageRequest): PageResponse<Pair<K, V>> {
         val paginationInfo = calculatePaginationInfo(request)
         val content = extractPageContent(request, paginationInfo.offset)
 
@@ -165,7 +166,7 @@ abstract class PageableRankingCache<K, R : Comparable<R>, V : RankingValue<R>>(
         }
     }
 
-    fun reset() {
+    override fun reset() {
         lock.write {
             valueMap.clear()
             rankingMap.clear()

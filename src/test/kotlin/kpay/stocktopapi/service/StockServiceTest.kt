@@ -1,6 +1,7 @@
 package kpay.stocktopapi.service
 
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
 import io.mockk.clearAllMocks
 import io.mockk.every
 import io.mockk.mockk
@@ -84,11 +85,11 @@ class StockServiceTest :
 
             val result = stockService.getStockBasicInfoMapByCodes(codes)
 
-            assert(result.size == 2)
-            assert(result["12345"]?.code == "12345")
-            assert(result["12345"]?.name == "StockA")
-            assert(result["67890"]?.code == "67890")
-            assert(result["67890"]?.name == "StockB")
+            result.size shouldBe 2
+            result["12345"]?.code shouldBe "12345"
+            result["12345"]?.name shouldBe "StockA"
+            result["67890"]?.code shouldBe "67890"
+            result["67890"]?.name shouldBe "StockB"
         }
 
         test("getStockBasicInfoMapByCodes는 DB 조회할 때 데이터가 없으면 빈 Map을 반환한다.") {
@@ -97,6 +98,6 @@ class StockServiceTest :
 
             val result = stockService.getStockBasicInfoMapByCodes(codes)
 
-            assert(result.isEmpty())
+            result.size shouldBe 0
         }
     })

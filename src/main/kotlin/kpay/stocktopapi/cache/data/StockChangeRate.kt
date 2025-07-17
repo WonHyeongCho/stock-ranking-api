@@ -1,5 +1,7 @@
 package kpay.stocktopapi.cache.data
 
+import kpay.stocktopapi.cache.core.RankingValue
+
 data class StockChangeRate(
     val currentPrice: Double,
     val yesterdayPrice: Double?,
