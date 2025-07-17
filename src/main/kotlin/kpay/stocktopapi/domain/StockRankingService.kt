@@ -27,11 +27,15 @@ class StockRankingService(
      * 주어진 태그에 따라 상위 주식 목록을 조회한다.
      */
     fun getTopStocksByTag(request: StockTopRequest): PageResponse<StockTopResponse> =
-        when (request.tag) {
-            TopTags.POPULAR -> getPopularStocks(request)
-            TopTags.RISING -> getChangeRateTopStocks(request, Sort.Direction.DESC)
-            TopTags.FALLING -> getChangeRateTopStocks(request, Sort.Direction.ASC)
-            TopTags.VOLUME -> getVolumeTopStocks(request)
+        try {
+            when (request.tag) {
+                TopTags.POPULAR -> getPopularStocks(request)
+                TopTags.RISING -> getChangeRateTopStocks(request, Sort.Direction.DESC)
+                TopTags.FALLING -> getChangeRateTopStocks(request, Sort.Direction.ASC)
+                TopTags.VOLUME -> getVolumeTopStocks(request)
+            }
+        } catch (e: Exception) {
+            throw StockTopApiException(ErrorCodes.FIND_STOCK_FAILED, errorMessage = "Stock 조회 실패", cause = e)
         }
 
     fun getPopularStocks(request: StockTopRequest): PageResponse<StockTopResponse> {
