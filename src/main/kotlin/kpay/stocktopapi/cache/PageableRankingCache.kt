@@ -165,6 +165,13 @@ abstract class PageableRankingCache<K, R : Comparable<R>, V : RankingValue<R>>(
         }
     }
 
+    fun reset() {
+        lock.write {
+            valueMap.clear()
+            rankingMap.clear()
+        }
+    }
+
     /**
      * 페이지네이션 계산 결과를 담는 데이터 클래스
      */
