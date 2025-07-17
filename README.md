@@ -19,6 +19,28 @@
 
 ---
 
+## 프로젝트 설계 전략 요약
+
+### 1. **캐시 아키텍처 및 동시성 처리**
+- 정렬에 기준이 되는 데이터는 실시간으로 빠르게 변화하여 캐시 사용
+- **이중 자료구조 설계**: (빠른 키 접근)과 (자동 정렬)을 조합하여 정렬, 대용량 트래픽에도 성능 보장 `ConcurrentHashMap``ConcurrentSkipListMap`
+- **읽기-쓰기 락 분리**: 을 사용하여 읽기 성능 최적화 및 데이터 무결성 보장 `ReentrantReadWriteLock`
+- **동시성 안전성**: 여러 스레드에서 동시에 랭킹 업데이트 및 조회 시에도 안전한 동작 보장
+### 2. **추상화 계층 구조를 통한 타입 안정성과 확장성 고려**
+- **RankingCache 인터페이스**: 공통 캐시 동작(update, getValue, getPage, reset) 정의
+- **RankingValue 인터페이스**: 다양한 정렬 기준을 통합하는 추상화 레이어
+- **PageableRankingCache 추상 클래스**: 페이징 로직과 정렬 기능을 템플릿으로 구현
+- **구체적 캐시 구현체**: , , `StockViewRankingCache``StockVolumeRankingCache``StockChangeRateRankingCache`
+### 3. **성능 최적화 전략**
+- **하이브리드 데이터 접근**: 랭킹 정보는 메모리 캐시에서, 기본 정보는 DB에서 조회하여 메모리 효율성과 성능 균형 유지
+### 4. **도메인 중심 설계**
+- **도메인 서비스 분리**: 에서 비즈니스 로직 처리 `StockRankingService`
+- **인프라 서비스 분리**: 에서 DB 접근 로직 처리 `StockService`
+- **명확한 책임 분리**: 각 레이어가 단일 책임을 가지도록 설계
+- 공통 응답 DTO 및 페이징 응답 구조 정의, 팩토리 메서드 등 사용하여 계층과 책임 분리
+
+---
+
 ## 실행 방법
 
 1. 프로젝트 클론 및 빌드
@@ -43,6 +65,7 @@ cd stock-top-api
 ```
 StockTopApi
 ├── cache/                    # 캐시 계층
+│   ├── core/                 # 캐시 추상화 인터페이스
 │   └── data/                 # 캐시 데이터 모델
 ├── controller/               # 프레젠테이션 계층
 ├── domain/                   # 도메인 계층 (비즈니스 로직)
@@ -88,7 +111,7 @@ CREATE TABLE stock_daily_infos (
 
 ---
 
-## 캐시 설계 전략
+## 빠른 조회를 위한 캐시
 
 - **조회수**, **거래량**, **등락률**은 실시간으로 자주 갱신되는 값이므로 DB 쓰기 병목을 피하기 위해 **메모리 캐시**에 저장합니다.
 - 캐시는 다음과 같이 구현되어 있습니다:
@@ -173,18 +196,3 @@ CREATE TABLE stock_daily_infos (
 테스트 API에 대한 설명은 API.md 파일을 참조 부탁드립니다.
 
 ---
-
-## 전략 요약
-
-- 실시간성이 필요한 필드는 DB 조회 대신 **Memory Cache**를 사용
-- 캐시의 정렬 기준은 `RankingValue` 인터페이스를 구현한 객체로 추상화
-- 캐시는 `PageableRankingCache`를 상속받아 페이징 및 정렬 기능 추상화
-- `ConcurrentHashMap`과 `ConcurrentSkipListMap`을 사용하여 동시성 및 정렬 유지
-- 캐시에서 정렬된 종목 ID를 가져오고, 종목 정보는 DB에서 조회하여 조합
-- 공통 응답 DTO 및 페이징 응답 구조 정의
-
----
-
-## 작성자
-
-- 조원형
