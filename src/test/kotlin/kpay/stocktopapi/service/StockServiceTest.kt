@@ -10,6 +10,7 @@ import kpay.stocktopapi.dto.StockDailyInfoDto
 import kpay.stocktopapi.entity.Stock
 import kpay.stocktopapi.repository.StockRepository
 import java.time.LocalDate
+import java.util.UUID
 
 class StockServiceTest :
     FunSpec({
@@ -20,7 +21,7 @@ class StockServiceTest :
             clearAllMocks()
         }
 
-        test("createStocks는 StockCreateParam을 Stock으로 변환하여 모두 저장해야 한다") {
+        test("createStocks는 StockCreateParam을 Stock으로 변환하여 모두 저장해야 한다.") {
             val params =
                 listOf(
                     StockCreateParam(
@@ -64,19 +65,38 @@ class StockServiceTest :
             verify(exactly = 1) { repository.saveAll<Stock>(any()) }
         }
 
-//        test("createStocks should handle empty params list") {
-//            // given
-//            val mockRepository = mockk<StockRepository>()
-//            val stockService = StockService(mockRepository)
-//
-//            val emptyParams = emptyList<StockCreateParam>()
-//
-//            every { mockRepository.saveAll(any()) } returns emptyList()
-//
-//            // when
-//            stockService.createStocks(emptyParams)
-//
-//            // then
-//            verify(exactly = 1) { mockRepository.saveAll(emptyList()) }
-//        }
+        test("getStockBasicInfoMapByCodes는 주어진 코드를 사용하여 DB에서 데이터를 조회하고, StockBasicInfoDto Map으로 반환해야 한다.") {
+            val codes = listOf("12345", "67890")
+            val stockEntities =
+                listOf(
+                    Stock(
+                        id = UUID.randomUUID(), // 필요시 실제 엔티티의 필드값에 맞게 코드 수정
+                        code = "12345",
+                        name = "StockA",
+                    ),
+                    Stock(
+                        id = UUID.randomUUID(),
+                        code = "67890",
+                        name = "StockB",
+                    ),
+                )
+            every { repository.findAllByCodeIn(codes) } returns stockEntities
+
+            val result = stockService.getStockBasicInfoMapByCodes(codes)
+
+            assert(result.size == 2)
+            assert(result["12345"]?.code == "12345")
+            assert(result["12345"]?.name == "StockA")
+            assert(result["67890"]?.code == "67890")
+            assert(result["67890"]?.name == "StockB")
+        }
+
+        test("getStockBasicInfoMapByCodes는 DB 조회할 때 데이터가 없으면 빈 Map을 반환한다.") {
+            val codes = listOf("12345", "67890")
+            every { repository.findAllByCodeIn(codes) } returns emptyList()
+
+            val result = stockService.getStockBasicInfoMapByCodes(codes)
+
+            assert(result.isEmpty())
+        }
     })
