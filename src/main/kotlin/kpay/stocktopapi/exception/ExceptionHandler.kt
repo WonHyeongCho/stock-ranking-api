@@ -46,9 +46,9 @@ class ExceptionHandler {
     fun handleStockTopApiException(e: MethodArgumentNotValidException): ResponseEntity<ErrorResponse> {
         logger().error("MethodArgumentNotValidException 발생했습니다.", e)
         return ResponseEntity
-            .status(ErrorCodes.ILLEGAL_ARGUMENT.httpStatusCode)
+            .status(ErrorCodes.INVALID_PARAMETER.httpStatusCode)
             .body(
-                ErrorResponse(ErrorCodes.ILLEGAL_ARGUMENT),
+                ErrorResponse(ErrorCodes.INVALID_PARAMETER),
             )
     }
 }

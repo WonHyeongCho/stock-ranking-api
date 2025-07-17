@@ -1,5 +1,6 @@
 package kpay.stocktopapi.controller
 
+import jakarta.validation.Valid
 import kpay.stocktopapi.domain.StockRankingService
 import kpay.stocktopapi.dto.StockTopRequest
 import kpay.stocktopapi.dto.StockTopResponse
@@ -16,6 +17,6 @@ class StockController(
 ) {
     @GetMapping("top")
     fun getTopStockByTag(
-        @ModelAttribute request: StockTopRequest,
+        @Valid @ModelAttribute request: StockTopRequest,
     ): PageResponse<StockTopResponse> = stockRankingService.getTopStocksByTag(request)
 }
