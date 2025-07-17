@@ -170,6 +170,8 @@ CREATE TABLE stock_daily_infos (
 }
 ```
 
+테스트 API에 대한 설명은 API.md 파일을 참조 부탁드립니다.
+
 ---
 
 ## 전략 요약
