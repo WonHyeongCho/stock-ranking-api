@@ -6,7 +6,7 @@ import kpay.stocktopapi.cache.StockVolumeRankingCache
 import kpay.stocktopapi.cache.data.StockChangeRate
 import kpay.stocktopapi.cache.data.StockView
 import kpay.stocktopapi.cache.data.StockVolume
-import kpay.stocktopapi.dto.StockBasicInfoDto
+import kpay.stocktopapi.test.StockTestMapper.toDto
 import org.springframework.stereotype.Service
 import java.security.SecureRandom
 import kotlin.random.Random
@@ -20,7 +20,7 @@ class StockTestService(
 ) {
     private val random = SecureRandom()
 
-    fun getAllStocks(): List<StockBasicInfoDto> = repository.findAll().map { it.toBasicInfoDto() }
+    fun getAllStocks(): List<StockDto> = repository.findAllStocks().map { it.toDto() }
 
     fun updateViewCount(
         code: String,

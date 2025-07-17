@@ -1,6 +1,5 @@
 package kpay.stocktopapi.test
 
-import kpay.stocktopapi.dto.StockBasicInfoDto
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -15,7 +14,7 @@ class StockTestController(
     private val service: StockTestService,
 ) {
     @GetMapping
-    fun getAllStocks(): List<StockBasicInfoDto> = service.getAllStocks()
+    fun getAllStocks(): List<StockDto> = service.getAllStocks()
 
     @PutMapping("/{code}/view")
     fun updateViewCount(
