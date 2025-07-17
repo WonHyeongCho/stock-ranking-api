@@ -4,6 +4,7 @@ import kpay.stocktopapi.dto.common.ErrorResponse
 import kpay.stocktopapi.enum.ErrorCodes
 import kpay.stocktopapi.util.logger
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 
@@ -38,6 +39,16 @@ class ExceptionHandler {
                     e.errorCode.name,
                     errorMessage,
                 ),
+            )
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException::class)
+    fun handleStockTopApiException(e: MethodArgumentNotValidException): ResponseEntity<ErrorResponse> {
+        logger().error("MethodArgumentNotValidException 발생했습니다.", e)
+        return ResponseEntity
+            .status(ErrorCodes.ILLEGAL_ARGUMENT.httpStatusCode)
+            .body(
+                ErrorResponse(ErrorCodes.ILLEGAL_ARGUMENT),
             )
     }
 }
